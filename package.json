@@ -31,5 +31,25 @@
         "tsx": "^4.23.16",
         "typescript": "^5.9.3",
         "vite": "^8.4.3"
+    },
+    "overrides": {
+        "handlebars": "^4.7.10",
+        "mysql2": "^3.27.0",
+        "@ardatan/relay-compiler@12": {
+            "immutable": "^3.8.4"
+        },
+        "@graphql-codegen/plugin-helpers": {
+            "lodash": "^4.18.1"
+        },
+        "@graphql-codegen/visitor-plugin-common": {
+            "lodash": "^4.18.1"
+        }
+    },
+    "allowScripts": {
+        "esbuild": false,
+        "@aws-amplify/hosting": false,
+        "@parcel/watcher": false,
+        "core-js": false,
+        "fsevents": false
     }
 }
