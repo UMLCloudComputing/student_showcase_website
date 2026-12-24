@@ -1,0 +1,272 @@
+.intro {
+    /* appearance settings*/
+    --intro-bg: #fff; /* bg color of drop down */
+    --intro-logo-bg: transparent; /* fill behind each logo */
+    --into-logo-fit: cover; /* cover=fill and crop to circle, contain=fit inside*/
+    --intro-logo-padding: 0; /* space inside each circle*/
+    --intro-ring-width: 0px; /* ring around center logo*/
+    --intro-ring-color: #fff; /* ring around center*/
+    --intro-shadow: 0 0.6vmin 1.8vmin rgb(0 0 0 / 0.15); /* shadow 0 0 transparent for nothing*/
+    --sat: calc(var(--main) * 0.58); /* surrounding logo size */
+    --gap: calc(var(--sat) * 0.2);
+    --r: calc(var(--main) / 2 + var(--sat) / 2 + var(--gap) * 1.5);
+    --lift-delay: 2.1s; /* timing ADJUST THIS */
+    /* size settings */
+    --intro-main-size: clamp(96px, 22vmin, 220px); /* min, preffered, max */
+    --intro-sat-scale: 0.58; /* surrounding logos, relative to center */
+    --intro-gap-scale: 0.2; /* space between logos, relative to center */
+
+    /* timing settings */
+    --intro-drop-duration: 750ms; /* slide down */
+    --intro-pop-duration: 500ms; /* center pops in */
+    --intro-lift-duration: 700ms; /* slide up */
+
+    --intro-fan-duration: 700ms; /* each pair sliding out */
+    --intro-fan-stagger: 130ms; /* delay between pairs */
+    --intro-row-hold: 900ms; /* pause before panel lifts */
+
+    --intro-orbit-out-duration: 650ms; /* each logo moving out onto ring */
+    --intro-orbit-out-stagger: 70ms; /* delay between logos */
+    --intro-spin-duration: 1100ms; /* spin time */
+    --intro-spin-amount: 1turn; /* how far ring rotates */
+    --intro-gather-duration: 480ms; /* logo returning to center */
+    --intro-gather-stagger: 40ms;
+    --intro-gather-swirl: 60deg; /* extra rotation while returning */
+    --intro-pulse-duration: 320ms; /* center logo bump when they return */
+    --intro-ring-hold: 250ms; /* pause before panel lifts away */
+
+    /* easing settings */
+    --intro-ease-enter: cubic-bezier(
+        0.2,
+        0.9,
+        0.25,
+        1
+    ); /* fast start, soft landing */
+    --intro-ease-exit: cubic-bezier(
+        0.6,
+        0,
+        0.8,
+        0.2
+    ); /* slow start, fast finish */
+    --intro-ease-bounce: cubic-bezier(
+        0.3,
+        1.35,
+        0.5,
+        1
+    ); /* overshoots, then settles */
+    --intro-ease-smooth: cubic-bezier(0.65, 0, 0.35, 1); /* gentle in and out */
+
+    /* dervied vars */
+    --_sat-size: calc(var(--intro-main-size) * var(--intro-sat-scale));
+    --_gap: calc(var(--_sat-size) * var(--intro-gap-scale));
+    --_radius: calc(
+        var(--intro-main-size) / 2 + var(--_sat-size) / 2 + var(--_gap) * 1.5
+    );
+
+    --_t-pop: var(--intro-drop-duration);
+    --_t-sats: calc(var(--_t-pop) + var(--intro-pop-duration));
+    --_t-lift: calc(
+        var(--_t-sats) + var(--intro-fan-duration) +
+            (var(--intro-steps, 3) - 1) * var(--intro-fan-stagger) +
+            var(--intro-row-hold)
+    );
+
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: var(--intro-bg);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+
+    animation:
+        intro-drop var(--intro-drop-duration) var(--intro-ease-enter) both,
+        intro-lift var(--intro-lift-duration) var(--intro-ease-exit)
+            var(--_t-lift) forwards;
+}
+
+.intro:not([data-ready]),
+.intro:not([data-ready]) .intro-logo {
+    animation-play-state: paused;
+}
+
+.intro-logo {
+    grid-area: 1/1;
+    box-sizing: border-box;
+    width: var(--_size);
+    padding: calc(var(--_size) * var(--intro-logo-padding));
+    border-radius: 50%;
+    aspect-ratio: 1;
+    object-fit: var(--intro-logo-fit);
+    background: var(--intro-logo-bg);
+    box-shadow: var(--intro-shadow);
+    user-select: none;
+}
+
+.intro-main {
+    --_size: var(--intro-main-size);
+    z-index: 2;
+    box-shadow:
+        0 0 0 var(--intro-ring-width) var(--intro-ring-color),
+        var(--intro-shadow);
+    animation: intro-pop var(--intro-pop-duration) ease-out var(--_t-pop) both;
+}
+
+.intro-sat {
+    --_size: var(--_sat-size);
+    --_angle: calc(var(--i) * 1turn / var(--intro-count, 6));
+    --_row-x: calc(
+        var(--side) *
+            (
+                var(--intro-main-size) / 2 + var(--_sat-size) / 2 +
+                    var(--_gap) + (var(--step) - 1) *
+                    (var(--_sat-size) + var(--_gap))
+            )
+    );
+    z-index: 1;
+    animation: intro-fan var(--intro-fan-duration) var(--intro-ease-enter)
+        calc(var(--_t-sats) + (var(--step) - 1) * var(--intro-fan-stagger)) both;
+}
+
+@media (orientation: portrait) {
+    .intro {
+        --_t-spin: calc(
+            var(--_t-sats) + var(--intro-orbit-out-duration) +
+                (var(--intro-count, 6) - 1) * var(--intro-orbit-out-stagger)
+        );
+        --_t-gather: calc(var(--_t-spin) + var(--intro-spin-duration));
+        --_t-pulse: calc(
+            var(--_t-gather) + var(--intro-gather-duration) +
+                (var(--intro-count, 6) - 1) * var(--intro-gather-stagger)
+        );
+        --_t-lift: calc(
+            var(--_t-pulse) + var(--intro-pulse-duration) +
+                var(--intro-ring-hold)
+        );
+    }
+
+    .intro-main {
+        animation:
+            intro-pop var(--intro-pop-duration) ease-out var(--_t-pop) both,
+            intro-pulse var(--intro-pulse-duration) ease-out var(--_t-pulse);
+    }
+
+    .intro-sat {
+        animation:
+            intro-orbit-out var(--intro-orbit-out-duration)
+                var(--intro-ease-bounce)
+                calc(var(--_t-sats) + var(--i) * var(--intro-orbit-out-stagger))
+                both,
+            intro-spin var(--intro-spin-duration) var(--intro-ease-smooth)
+                var(--_t-spin) forwards,
+            intro-gather var(--intro-gather-duration) var(--intro-ease-exit)
+                calc(var(--_t-gather) + var(--i) * var(--intro-gather-stagger))
+                forwards;
+    }
+}
+
+@keyframes intro-drop {
+    from {
+        transform: translateY(-100%);
+    }
+    to {
+        transform: translateY(0);
+    }
+}
+
+@keyframes intro-lift {
+    from {
+        transform: translateY(0);
+    }
+    to {
+        transform: translateY(-100%);
+    }
+}
+
+@keyframes intro-pop {
+    0% {
+        transform: scale(0);
+        opacity: 0;
+    }
+    70% {
+        transform: scale(1.12);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+@keyframes intro-pulse {
+    50% {
+        transform: scale(1.1);
+    }
+}
+
+@keyframes intro-fan {
+    from {
+        transform: translateX(0) scale(0.6);
+        opacity: 1;
+    }
+    15% {
+        opacity: 1;
+    }
+    to {
+        transform: translateX(var(--_row-x)) scale(1);
+        opacity: 1;
+    }
+}
+
+@keyframes intro-orbit-out {
+    from {
+        transform: rotate(var(--_angle)) translateY(0)
+            rotate(calc(-1 * var(--_angle))) scale(0.5);
+        opacity: 0;
+    }
+    to {
+        transform: rotate(var(--_angle)) translateY(calc(-1 * var(--_radius)))
+            rotate(calc(-1 * var(--_angle))) scale(1);
+        opacity: 1;
+    }
+}
+
+@keyframes intro-spin {
+    from {
+        transform: rotate(var(--_angle)) translateY(calc(-1 * var(--_radius)))
+            rotate(calc(-1 * var(--_angle))) scale(1);
+        opacity: 1;
+    }
+    to {
+        transform: rotate(calc(var(--_angle) + var(--intro-spin-amount)))
+            translateY(calc(-1 * var(--_radius)))
+            rotate(calc(-1 * var(--_angle) - var(--intro-spin-amount))) scale(1);
+        opacity: 1;
+    }
+}
+
+@keyframes intro-gather {
+    from {
+        transform: rotate(calc(var(--_angle) + var(--intro-spin-amount)))
+            translateY(calc(-1 * var(--_radius)))
+            rotate(calc(-1 * var(--_angle) - var(--intro-spin-amount))) scale(1);
+        opacity: 1;
+    }
+    to {
+        transform: rotate(
+                calc(
+                    var(--_angle) + var(--intro-spin-amount) +
+                        var(--intro-gather-swirl)
+                )
+            )
+            translateY(0)
+            rotate(
+                calc(
+                    -1 * var(--_angle) - var(--intro-spin-amount) -
+                        var(--intro-gather-swirl)
+                )
+            )
+            scale(0.5);
+        opacity: 0;
+    }
+}
